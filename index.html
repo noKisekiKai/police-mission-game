@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>警察任務｜職業辨識小遊戲</title>
+<style>
+  :root{color-scheme:light;--ink:#16283f;--sub:#485b6e;--navy:#103959;--blue:#17628b;--line:#c9dbe7;--paper:#fff;--ground:#eff6fa;--teal:#086b60;--amber:#ffd37a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font:1rem/1.55 "Microsoft JhengHei","PingFang HK",system-ui,sans-serif}
+  button{min-height:44px;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:3px solid #b4460c;outline-offset:4px}
+  button:disabled{opacity:.56;cursor:default}
+  [hidden]{display:none!important}
+  .mast{background:var(--navy);color:white;border-bottom:5px solid #83d0dc}
+  .mast-inner,main{max-width:1060px;margin:auto;padding-inline:clamp(16px,4vw,44px)}
+  .mast-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{font-weight:800;font-size:1.32rem;letter-spacing:.07em;display:flex;align-items:center;gap:12px}
+  .brand-mark{width:32px;height:35px;background:#b9ecf1;color:var(--navy);clip-path:polygon(50% 0,96% 15%,90% 63%,76% 82%,50% 100%,24% 82%,10% 63%,4% 15%);display:grid;place-items:center;font-size:1.12rem;letter-spacing:0}
+  .top-action{background:transparent;border:1px solid #a8c7dd;border-radius:9px;color:white;padding:7px 13px}
+  .top-action:hover{background:#245475}
+  main{padding-block:clamp(18px,4vw,48px)}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,40px);box-shadow:0 12px 36px #1543650d}
+  h1{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.25;margin:0 0 8px}
+  h2,p{margin:0}
+  .intro{color:var(--sub);font-size:clamp(1rem,2vw,1.15rem)}
+  .picture-hint{display:flex;align-items:center;gap:12px;width:fit-content;margin:14px 0 0;padding:6px 13px 6px 7px;background:#edf7fa;border:2px solid #a4cbd9;border-radius:12px;font-weight:750}
+  .picture-hint canvas{width:76px;height:76px}
+  .levels,.choices{display:grid;gap:14px;margin-top:23px}
+  .levels{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .level{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:142px;background:#f0f7fb;border:2px solid var(--line);border-radius:16px;padding:16px}
+  .level:hover,.choice:hover{border-color:var(--blue);background:#e6f2fa}
+  .level strong{font-size:1.45rem}
+  .level span{color:var(--sub)}
+  .level .level-count{color:var(--teal);font-weight:800}
+  .progress{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .progress li{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 4px;border-radius:9px;font-size:clamp(.78rem,2.2vw,1rem);font-weight:700;text-align:center;background:#eaf1f6;color:#3e586e}
+  .progress li[aria-current=step]{background:var(--navy);color:white}
+  .progress .done{background:#dff4ee;color:#086053}
+  .progress b{display:grid;place-items:center;width:1.4em;height:1.4em;border:1px solid currentColor;border-radius:50%;flex:none}
+  .choices{grid-template-columns:repeat(var(--columns,4),minmax(0,1fr));max-width:860px;margin-inline:auto}
+  .choice{min-width:0;border:2px solid var(--line);border-radius:15px;background:#f5f9fc;padding:10px;display:grid;justify-items:center;align-content:start;gap:6px;font-weight:800;font-size:clamp(1rem,2.5vw,1.25rem)}
+  .choice canvas{display:block;width:100%;max-width:160px;height:auto;aspect-ratio:1}
+  .choice.wrong{border-color:#b95b51;background:#fff1ed}
+  .choice.correct{border-color:#138374;background:#e0f6ee}
+  .foot,.actions,.range-top,.rings{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .foot{justify-content:space-between;margin-top:18px}
+  .feedback{font-weight:750;color:var(--teal);min-height:1.55em}
+  .feedback.error{color:#9a362b}
+  .action{border:1px solid #9eb9cc;border-radius:10px;background:#fff;padding:8px 14px;font-weight:750}
+  .action:hover{background:#eaf3f9}
+  .primary{background:var(--navy);border-color:var(--navy);color:white}
+  .primary:hover{background:#245475}
+  .range-top{justify-content:space-between;align-items:flex-end;margin-bottom:13px}
+  .stats{display:flex;gap:8px;margin:0;align-self:flex-start;flex-wrap:wrap}
+  .stats div{background:#ebf5fa;border-radius:11px;padding:5px 11px;min-width:82px}
+  .stats dt{font-size:.86rem;color:var(--sub)}
+  .stats dd{font-size:1.3rem;font-weight:850;margin:0;font-variant-numeric:tabular-nums}
+  .field{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(210px,37vh,360px);border:2px solid #a4cbd9;border-radius:15px;background:linear-gradient(#e5f5fb 0 76%,#d5e9ef 76% 77%,#dcedf3 77%);touch-action:manipulation;user-select:none}
+  .field.shooting{touch-action:none}
+  .field.shooting,.field.shooting .target{cursor:var(--shooting-cursor,crosshair)}
+  .target{position:absolute;inset:0 auto auto 0;width:var(--target-size);height:var(--target-size);padding:0;background:#fff;border:2px solid #324c63;border-radius:50%;box-shadow:0 3px 0 #415e78;display:grid;place-items:center;will-change:transform}
+  .target::before,.target::after{content:"";border-radius:50%;pointer-events:none;grid-area:1/1}
+  .target::before{width:66%;height:66%;background:var(--amber);border:2px solid #936020}
+  .target::after{width:33%;height:33%;background:#b62b3c;border:2px solid #8f1f2c}
+  .ranges .feedback{margin-block:9px}
+  .rings{margin-top:10px;color:var(--sub);font-weight:700}
+  .rings span{display:inline-flex;align-items:center;gap:5px}
+  .rings i{width:13px;height:13px;border-radius:50%;border:1px solid #64788e;background:white}
+  .rings .middle i{background:var(--amber)}
+  .rings .inner i{background:#b62b3c}
+  .result-score{font-weight:850;color:var(--navy);font-size:clamp(2.5rem,9vw,4rem);margin-block:8px}
+  .summary{margin-bottom:20px;color:var(--sub)}
+  @media(max-width:590px){
+    .levels{grid-template-columns:1fr}
+    .level{min-height:auto;padding:9px 14px}
+    .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .choice canvas{max-width:112px}
+    .foot{align-items:flex-start}
+  }
+  @media(any-pointer:coarse){
+    .top-action,.action{min-height:48px}
+  }
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-inner">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">★</span>警察任務</div>
+  <button class="top-action" id="home" hidden>選擇組別</button>
+</div></header>
+<main>
+  <section class="panel" id="menu" aria-labelledby="menu-title">
+    <h1 id="menu-title" tabindex="-1">你是哪一組？</h1>
+    <p class="intro">先找出警察的制服和裝備，再完成射擊遊戲。</p>
+    <div class="levels">
+      <button class="level" data-level="beginner"><strong>初組</strong><span class="level-count">二選一</span><span>1 個固定靶</span></button>
+      <button class="level" data-level="intermediate"><strong>中組</strong><span class="level-count">三選一</span><span>1 個移動靶</span></button>
+      <button class="level" data-level="advanced"><strong>高組</strong><span class="level-count">四選一</span><span>同時出現 3 個移動靶</span></button>
+    </div>
+  </section>
+  <section class="panel" id="game" hidden aria-label="遊戲">
+    <ol class="progress" aria-label="任務進度">
+      <li><b aria-hidden="true">1</b>選制服</li>
+      <li><b aria-hidden="true">2</b>選裝備</li>
+      <li><b aria-hidden="true">3</b>射擊</li>
+    </ol>
+    <section id="quiz" aria-labelledby="quiz-title">
+      <h1 id="quiz-title" tabindex="-1"></h1>
+      <p class="intro" id="quiz-hint"></p>
+      <figure class="picture-hint" id="picture-hint" hidden>
+        <canvas id="picture-hint-image" width="300" height="300" role="img"></canvas>
+        <figcaption>提示圖</figcaption>
+      </figure>
+      <div class="choices" id="choices"></div>
+      <div class="foot">
+        <p class="feedback" id="quiz-feedback" role="status"></p>
+        <div class="actions">
+          <button class="action" id="shuffle">調換選項</button>
+          <button class="action primary" id="next" disabled>下一步</button>
+        </div>
+      </div>
+    </section>
+    <section id="range" class="ranges" hidden aria-labelledby="range-title">
+      <div class="range-top">
+        <div>
+          <h1 id="range-title" tabindex="-1">射擊挑戰</h1>
+          <p class="intro" id="range-hint"></p>
+        </div>
+        <dl class="stats"><div><dt>總分</dt><dd id="score">0</dd></div><div><dt>餘下機會</dt><dd id="remaining">10</dd></div></dl>
+      </div>
+      <div class="field" id="field" aria-label="射擊區"></div>
+      <div class="rings" aria-label="計分方法">
+        <span><i aria-hidden="true"></i>外圈 3 分</span>
+        <span class="middle"><i aria-hidden="true"></i>中圈 7 分</span>
+        <span class="inner"><i aria-hidden="true"></i>紅心 10 分</span>
+      </div>
+      <p class="feedback" id="range-feedback" role="status"></p>
+      <button class="action primary" id="finish" hidden>查看成績</button>
+    </section>
+    <section id="result" hidden aria-labelledby="result-title">
+      <h1 id="result-title" tabindex="-1">任務完成！</h1>
+      <p class="result-score" id="total"></p>
+      <p class="summary" id="result-summary"></p>
+      <button class="action primary" id="replay">同組再玩</button>
+    </section>
+  </section>
+</main>
+<script>
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const levels = {
+    beginner: {name:"初組", choices:2, targets:1, speed:0, size:168},
+    intermediate: {name:"中組", choices:3, targets:1, speed:76, size:142},
+    advanced: {name:"高組", choices:4, targets:3, speed:124, size:90}
+  };
+  const questions = [
+    {
+      title:"哪一套是警察制服？", hint:"看看不同職業的服裝，選出警察制服。",
+      correct:"police", options:[["police","警察制服"],["doctor","醫生服裝"],["post","郵差制服"],["fire","消防員制服"]],
+      success:"答對了！這是警察制服。"
+    },
+    {
+      title:"哪一件是手槍？", hint:"找出手槍，然後進入射擊遊戲。",
+      correct:"pistol", options:[["pistol","手槍"],["mask","口罩"],["stethoscope","聽筒"],["gloves","手套"],["thermometer","探熱槍"],["toy","玩具"]],
+      success:"答對了！可以開始射擊。"
+    }
+  ];
+  const attempts = 10;
+  const state = {level:null, step:0, cards:[], answered:false, score:0, shots:0, hits:0, targets:[], frame:0, time:0};
+  const field = byId("field");
+
+  function mixed(items) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const other = Math.floor(Math.random() * (i + 1));
+      [result[i], result[other]] = [result[other], result[i]];
+    }
+    return result;
+  }
+
+  function updateProgress(step) {
+    document.querySelectorAll(".progress li").forEach((item, index) => {
+      item.classList.toggle("done", index < step);
+      if (index === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+  }
+
+  function start(level) {
+    stopRange();
+    state.level = levels[level];
+    state.levelKey = level;
+    byId("menu").hidden = true;
+    byId("game").hidden = false;
+    byId("home").hidden = false;
+    showQuestion(0);
+  }
+
+  function showQuestion(step) {
+    state.step = step;
+    state.answered = false;
+    updateProgress(step);
+    byId("quiz").hidden = false;
+    byId("range").hidden = true;
+    byId("result").hidden = true;
+    const question = questions[step];
+    const correct = question.options.find(([id]) => id === question.correct);
+    const otherOptions = mixed(question.options.filter(([id]) => id !== question.correct));
+    state.cards = mixed([correct, ...otherOptions.slice(0, state.level.choices - 1)]);
+    byId("quiz-title").textContent = question.title;
+    const showPictureHint = state.levelKey === "beginner";
+    byId("quiz-hint").textContent = showPictureHint ? "請選出與提示圖相同的圖片。" : question.hint;
+    byId("picture-hint").hidden = !showPictureHint;
+    if (showPictureHint) {
+      const picture = byId("picture-hint-image");
+      picture.setAttribute("aria-label", "提示圖：" + correct[1]);
+      drawCard(picture, correct[0]);
+    }
+    byId("next").textContent = step === 0 ? "選裝備" : "開始射擊";
+    byId("next").disabled = true;
+    byId("shuffle").disabled = false;
+    quizFeedback("");
+    renderChoices();
+    byId("quiz-title").focus();
+  }
+
+  function quizFeedback(message, error = false) {
+    const feedback = byId("quiz-feedback");
+    feedback.textContent = message;
+    feedback.classList.toggle("error", error);
+  }
+
+  function renderChoices() {
+    const list = byId("choices");
+    list.style.setProperty("--columns", state.level.choices);
+    list.replaceChildren();
+    for (const [id, label] of state.cards) {
+      const button = document.createElement("button");
+      button.className = "choice";
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 300;
+      canvas.setAttribute("aria-hidden", "true");
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      button.append(canvas, caption);
+      list.append(button);
+      drawCard(canvas, id);
+      button.addEventListener("click", () => choose(button, id));
+    }
+  }
+
+  function choose(button, id) {
+    if (state.answered) return;
+    if (id !== questions[state.step].correct) {
+      button.classList.add("wrong");
+      quizFeedback("再試一次。", true);
+      return;
+    }
+    state.answered = true;
+    for (const card of byId("choices").children) {
+      card.classList.remove("wrong");
+      card.disabled = true;
+    }
+    button.classList.add("correct");
+    byId("shuffle").disabled = true;
+    byId("next").disabled = false;
+    quizFeedback(questions[state.step].success);
+    byId("next").focus();
+  }
+
+  function shuffleChoices() {
+    const before = state.cards;
+    const after = mixed(before);
+    if (after.every((card, index) => card === before[index])) after.push(after.shift());
+    state.cards = after;
+    renderChoices();
+    quizFeedback("已調換選項位置。");
+  }
+
+  function stopRange() {
+    cancelAnimationFrame(state.frame);
+    state.frame = 0;
+    field.classList.remove("shooting");
+  }
+
+  function beginRange() {
+    state.step = 2;
+    state.score = state.shots = state.hits = state.time = 0;
+    updateProgress(2);
+    byId("quiz").hidden = true;
+    byId("range").hidden = false;
+    byId("finish").hidden = true;
+    byId("range-hint").textContent = state.level.name + "有 " + attempts + " 次機會。輕觸或點按圓靶，越接近紅心，分數越高。";
+    byId("range-feedback").textContent = "";
+    updateScore();
+    field.replaceChildren();
+    field.classList.add("shooting");
+    const angles = [0.61, 2.38, -0.83];
+    state.targets = Array.from({length:state.level.targets}, (_, index) => {
+      const node = document.createElement("button");
+      node.className = "target";
+      node.setAttribute("aria-label", "圓靶 " + (index + 1));
+      field.append(node);
+      const angle = angles[index];
+      return {node, x:null, y:null, dx:Math.cos(angle), dy:Math.sin(angle)};
+    });
+    layoutTargets(0);
+    if (state.level.speed) state.frame = requestAnimationFrame(animate);
+    byId("range-title").focus();
+  }
+
+  function targetZones(width, height, size) {
+    const gap = 6;
+    if (state.targets.length === 1) return [{left:gap, top:gap, width:width-2*gap, height:height-2*gap}];
+    // 寬畫面分為三欄。窄畫面採用上方兩靶及下方一靶，避免互相遮蓋。
+    if (width >= 3 * (size + 2 * gap) + 90) {
+      const column = width / 3;
+      return state.targets.map((_, index) => ({left:index*column+gap, top:gap, width:column-2*gap, height:height-2*gap}));
+    }
+    return [
+      {left:gap, top:gap, width:width/2-2*gap, height:height/2-2*gap},
+      {left:width/2+gap, top:gap, width:width/2-2*gap, height:height/2-2*gap},
+      {left:gap, top:height/2+gap, width:width-2*gap, height:height/2-2*gap}
+    ];
+  }
+
+  function layoutTargets(seconds) {
+    const width = field.clientWidth;
+    const height = field.clientHeight;
+    if (!width || !height || !state.targets.length) return;
+    const size = state.level.targets === 1
+      ? Math.min(state.level.size, width * .77, height * .77)
+      : Math.min(state.level.size, width * .33, height * .37);
+    field.style.setProperty("--target-size", size + "px");
+    const zones = targetZones(width, height, size);
+    for (const [index, target] of state.targets.entries()) {
+      const zone = zones[index];
+      const maxX = Math.max(0, zone.width - size);
+      const maxY = Math.max(0, zone.height - size);
+      if (target.x === null || !state.level.speed) {
+        target.x = maxX * (.38 + .12 * (index % 2));
+        target.y = maxY * (.25 + .24 * index);
+        if (!state.level.speed) {
+          target.x = maxX / 2;
+          target.y = maxY / 2;
+        }
+      }
+      const step = state.level.speed * seconds;
+      target.x += target.dx * step;
+      target.y += target.dy * step;
+      if (target.x <= 0) target.dx = Math.abs(target.dx);
+      if (target.x >= maxX) target.dx = -Math.abs(target.dx);
+      if (target.y <= 0) target.dy = Math.abs(target.dy);
+      if (target.y >= maxY) target.dy = -Math.abs(target.dy);
+      target.x = Math.max(0, Math.min(maxX, target.x));
+      target.y = Math.max(0, Math.min(maxY, target.y));
+      target.node.style.transform = "translate(" + (zone.left + target.x) + "px," + (zone.top + target.y) + "px)";
+    }
+  }
+
+  function animate(time) {
+    const seconds = state.time ? Math.min((time - state.time) / 1000, .05) : 0;
+    state.time = time;
+    layoutTargets(seconds);
+    state.frame = requestAnimationFrame(animate);
+  }
+
+  function updateScore() {
+    byId("score").textContent = state.score;
+    byId("remaining").textContent = attempts - state.shots;
+  }
+
+  function recordShot(points) {
+    if (state.step !== 2 || state.shots >= attempts) return;
+    state.shots++;
+    state.score += points;
+    if (points) state.hits++;
+    updateScore();
+    const message = {0:"未命中。", 3:"命中外圈，加 3 分。", 7:"命中中圈，加 7 分。", 10:"命中紅心，加 10 分。"};
+    byId("range-feedback").textContent = "第 " + state.shots + " 次，" + message[points];
+    if (state.shots < attempts) return;
+    stopRange();
+    for (const target of state.targets) target.node.disabled = true;
+    byId("finish").hidden = false;
+    byId("finish").focus();
+  }
+
+  function showResults() {
+    state.step = 3;
+    updateProgress(3);
+    byId("range").hidden = true;
+    byId("result").hidden = false;
+    byId("total").textContent = state.score + " / 100 分";
+    byId("result-summary").textContent = state.level.name + "｜射擊 " + attempts + " 次，命中 " + state.hits + " 次。";
+    byId("result-title").focus();
+  }
+
+  for (const button of document.querySelectorAll("[data-level]")) {
+    button.addEventListener("click", () => start(button.dataset.level));
+  }
+  byId("home").addEventListener("click", () => {
+    stopRange();
+    state.step = 0;
+    byId("game").hidden = true;
+    byId("menu").hidden = false;
+    byId("home").hidden = true;
+    byId("menu-title").focus();
+  });
+  byId("shuffle").addEventListener("click", shuffleChoices);
+  byId("next").addEventListener("click", () => {
+    if (state.step === 0) showQuestion(1);
+    else beginRange();
+  });
+  field.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || !field.classList.contains("shooting")) return;
+    event.preventDefault();
+    // 按下的一刻判定命中，即使靶在手指放開前已移走，分數也不會改變。
+    const target = event.target.closest(".target");
+    if (!target) {
+      recordShot(0);
+      return;
+    }
+    const bounds = target.getBoundingClientRect();
+    const radius = bounds.width / 2;
+    const distance = Math.hypot(event.clientX - bounds.left - radius, event.clientY - bounds.top - radius) / radius;
+    recordShot(distance <= .33 ? 10 : distance <= .66 ? 7 : distance <= 1 ? 3 : 0);
+  });
+  field.addEventListener("click", event => {
+    // 鍵盤或輔助技術啟動圓靶時，視為命中紅心。
+    if (event.detail === 0 && event.target.closest(".target")) recordShot(10);
+  });
+  byId("finish").addEventListener("click", showResults);
+  byId("replay").addEventListener("click", () => start(state.levelKey));
+  new ResizeObserver(() => {
+    if (state.step === 2) layoutTargets(0);
+  }).observe(field);
+
+  function makeShootingCursor() {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    const ctx = canvas.getContext("2d");
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(2, 6);
+    ctx.lineTo(28, 6);
+    ctx.lineTo(28, 13);
+    ctx.lineTo(16, 13);
+    ctx.lineTo(13, 17);
+    ctx.lineTo(11, 17);
+    ctx.lineTo(8, 26);
+    ctx.lineTo(2, 26);
+    ctx.lineTo(5, 13);
+    ctx.lineTo(2, 13);
+    ctx.closePath();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+    ctx.fillStyle = "#20374b";
+    ctx.fill();
+    ctx.fillStyle = "#e68a45";
+    ctx.fillRect(25, 7, 3, 5);
+    return 'url("' + canvas.toDataURL() + '") 28 9, crosshair';
+  }
+
+  field.style.setProperty("--shooting-cursor", makeShootingCursor());
+
+  // 插畫直接繪於 Canvas，檔案離線開啟時毋須載入圖片或字型。
+  function drawCard(canvas, id) {
+    const ctx = canvas.getContext("2d");
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(canvas.width / 150, canvas.height / 150);
+    ctx.lineJoin = ctx.lineCap = "round";
+    const ink = "#23374d";
+    function shape(fill, points, stroke = ink, width = 2) {
+      ctx.beginPath();
+      points.forEach(([x,y], index) => index ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+    }
+    function round(x,y,w,h,r,fill,stroke = ink,width = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x,y,w,h,r);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+    }
+    function oval(x,y,rx,ry,fill,stroke = null,width = 2) {
+      ctx.beginPath();
+      ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+    }
+    function line(color,width,points) {
+      ctx.beginPath();
+      points.forEach(([x,y], index) => index ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    function curve(color,width,x,y,a,b,c,d,e,f) {
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.bezierCurveTo(a,b,c,d,e,f);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    function pocket(x,y,fill) {
+      shape(fill, [[x,y],[x+22,y],[x+22,y+16],[x+11,y+19],[x,y+16]]);
+      line(ink,1,[[x,y+5],[x+11,y+8],[x+22,y+5]]);
+    }
+    function shirt(fill) {
+      shape(fill, [[59,51],[40,57],[24,67],[12,105],[35,113],[44,94],[43,137],[107,137],[106,94],[115,113],[138,105],[126,67],[110,57],[91,51]]);
+    }
+    function collar(fill) {
+      shape(fill, [[58,50],[73,62],[65,74],[52,57]]);
+      shape(fill, [[92,50],[77,62],[85,74],[98,57]]);
+    }
+    oval(75,77,67,67,"#e8f1f7");
+    if (id === "police") {
+      shirt("#9ad2ed");
+      collar("#c1e4f4");
+      shape("#202f42",[[72,62],[78,62],[81,69],[78,74],[82,124],[75,132],[68,124],[72,74],[69,69]]);
+      shape("#25374d",[[42,56],[53,53],[55,60],[36,68],[34,64]]);
+      shape("#25374d",[[108,56],[97,53],[95,60],[114,68],[116,64]]);
+      pocket(47,91,"#a7d9ef");
+      pocket(81,91,"#a7d9ef");
+      round(83,83,19,5,1,"#263c54",null);
+      oval(75,25,37,15,"#243446",ink);
+      round(48,24,54,13,4,"#324660");
+      oval(75,36,25,6,"#172535",ink);
+      oval(75,24,6,7,"#e1ebed","#66798c",1);
+      oval(75,24,2,3,"#8397ab");
+    } else if (id === "doctor") {
+      ctx.translate(0,-9);
+      shirt("#fff");
+      shape("#5d9ead",[[60,51],[90,51],[75,99]]);
+      shape("#e4edf3",[[60,50],[52,57],[54,73],[62,74],[57,81],[75,108],[73,81]]);
+      shape("#e4edf3",[[90,50],[98,57],[96,73],[88,74],[93,81],[75,108],[77,81]]);
+      line(ink,1.4,[[75,108],[75,137]]);
+      pocket(81,94,"#f4f8fb");
+      round(84,87,16,8,2,"#b3dade");
+      oval(80,117,1.6,1.6,ink);
+      oval(80,127,1.6,1.6,ink);
+      line("#cf6b69",2,[[91,89],[91,93]]);
+      line("#cf6b69",2,[[89,91],[93,91]]);
+    } else if (id === "post") {
+      shirt("#58ad91");
+      collar("#8ad4b9");
+      line("#2b695d",2,[[75,62],[75,135]]);
+      pocket(47,89,"#7cc5ab");
+      pocket(81,89,"#7cc5ab");
+      line("#3d504b",5,[[102,58],[55,119]]);
+      round(32,106,39,31,4,"#4b7366");
+      round(36,110,31,16,2,"#eaf7f0");
+      line("#4b7366",1.5,[[37,111],[51,120],[66,111]]);
+      oval(75,24,28,15,"#62b597",ink);
+      shape("#408977",[[52,26],[97,26],[108,34],[101,40],[65,38],[52,32]]);
+    } else if (id === "fire") {
+      shirt("#413e43");
+      collar("#746159");
+      line("#eed169",9,[[49,82],[101,82]]);
+      line("#eed169",9,[[46,120],[104,120]]);
+      line("#eed169",7,[[17,94],[36,102]]);
+      line("#eed169",7,[[114,102],[133,94]]);
+      line("#a49284",2,[[75,69],[75,136]]);
+      oval(75,27,26,21,"#d55e47",ink);
+      round(42,26,66,11,5,"#bd4638");
+      round(69,15,12,13,3,"#f8d471");
+    } else if (id === "pistol") {
+      // 以簡化側面圖示呈現，用於辨認裝備。
+      shape("#44556b",[[31,51],[112,51],[116,58],[116,72],[82,72],[75,81],[64,83],[58,114],[34,114],[38,74],[31,72]]);
+      round(28,49,91,16,4,"#687d90");
+      shape("#37475b",[[44,78],[60,79],[54,108],[39,108]]);
+      curve(ink,3,62,79,71,91,84,87,86,72);
+    } else if (id === "mask") {
+      oval(29,77,15,23,"#f6fbfd","#62798a",3);
+      oval(121,77,15,23,"#f6fbfd","#62798a",3);
+      round(35,51,80,53,8,"#83d3e1");
+      for (const y of [62,74,86,96]) line("#3e879c",2,[[42,y],[108,y]]);
+    } else if (id === "stethoscope") {
+      curve("#29586a",6,49,44,21,99,88,109,83,47);
+      round(44,38,11,10,4,"#4b8294");
+      round(80,39,11,10,4,"#4b8294");
+      curve("#29586a",6,60,89,65,132,121,114,111,82);
+      oval(111,76,12,12,"#a8c5d2",ink);
+      oval(111,76,5,5,"#e9f5fa");
+    } else if (id === "gloves") {
+      function glove(fill) {
+        shape(fill,[[44,121],[44,105],[33,89],[27,76],[32,71],[39,74],[45,85],[43,49],[48,44],[53,47],[55,70],[55,39],[61,36],[66,40],[66,69],[68,44],[74,43],[78,47],[77,73],[80,55],[86,56],[89,62],[85,95],[76,107],[76,121]]);
+        line("#4a6495",2,[[45,108],[75,108]]);
+      }
+      ctx.save();
+      ctx.translate(50,-6);
+      glove("#a5b6eb");
+      ctx.restore();
+      glove("#869fdf");
+    } else if (id === "thermometer") {
+      shape("#f7f9fb",[[43,48],[101,48],[111,57],[111,77],[78,80],[70,115],[48,115],[45,107],[51,79],[41,72]]);
+      round(44,53,31,21,3,"#8cc7cd");
+      line("#306370",2,[[50,63],[59,63],[62,60],[67,66]]);
+      round(50,103,21,11,3,"#6d9cae");
+      round(91,53,19,19,3,"#c3d4de");
+    } else if (id === "toy") {
+      oval(75,77,44,44,"#ffcb65",ink);
+      curve("#8c4248",12,49,43,82,56,94,75,96,113);
+      curve("#477f96",10,33,78,54,76,71,89,73,120);
+      oval(89,52,8,4,"#ffe2a6");
+    }
+  }
+</script>
+</body>
+</html>
