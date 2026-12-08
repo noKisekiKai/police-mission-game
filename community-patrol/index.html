@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社區巡邏｜認識警察的工作</title>
+<style>
+:root{color-scheme:light;--ink:#193639;--muted:#445e60;--deep:#114747;--sea:#146966;--leaf:#d8eee4;--cream:#f8f5ed;--white:#fffefa;--line:#becfc4;--gold:#f3c36a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:1rem/1.55 "Microsoft JhengHei","PingFang HK",system-ui,sans-serif}
+[hidden]{display:none!important}
+button{min-height:48px;font:inherit;font-weight:750;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #a64d11;outline-offset:4px}
+button:disabled{cursor:default}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.72rem,4.8vw,2.6rem);line-height:1.23}
+h2{font-size:clamp(1.32rem,3vw,1.7rem);line-height:1.3}
+.mast{background:var(--deep);color:#fff;border-bottom:5px solid #a9d8bd}
+.mast div,main{max-width:1120px;margin:auto;padding-inline:clamp(14px,4vw,40px)}
+.mast div{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;font-size:1.32rem;font-weight:850;letter-spacing:.07em}
+.badge{width:31px;height:35px;display:grid;place-items:center;background:#bee9d2;color:var(--deep);clip-path:polygon(50% 0,96% 16%,89% 67%,75% 83%,50% 100%,25% 83%,11% 67%,4% 16%)}
+.top-button{background:transparent;border:1px solid #afdbca;color:#fff;border-radius:10px;padding:5px 12px}
+.top-button:hover{background:#286461}
+main{padding-block:clamp(14px,4vw,45px)}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:21px;padding:clamp(15px,4vw,37px);box-shadow:0 15px 34px #23372a0d}
+.intro{margin-top:7px;color:var(--muted);font-size:clamp(1rem,2vw,1.16rem)}
+.cover-map{margin-top:22px;max-height:270px;overflow:hidden;border-radius:13px;background:#dce7ca;border:1px solid var(--line);display:grid;align-items:center}
+.cover-map canvas{width:100%;display:block}
+.levels,.cards{display:grid;gap:12px;margin-top:19px}
+.levels{grid-template-columns:repeat(3,minmax(0,1fr))}
+.level{text-align:left;display:flex;flex-direction:column;gap:3px;background:#eff7ef;border:2px solid var(--line);border-radius:13px;padding:12px 16px}
+.level strong{font-size:1.38rem}
+.level span{color:var(--muted)}
+.level:hover,.card:hover{background:#e4f4e9;border-color:var(--sea)}
+.session{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;font-weight:800;color:#315853}
+.session progress{width:min(35vw,160px);height:12px;accent-color:var(--sea)}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:15px;margin-top:17px;align-items:start}
+.board{position:relative;border:1px solid #aec7ac;border-radius:13px;overflow:hidden;background:#dbe8c9}
+.board canvas{width:100%;height:auto;display:block}
+.marker{position:absolute;display:grid;place-items:center;z-index:1;transform:translate(-50%,-50%);width:53px;height:53px;border:3px solid #fff9e8;border-radius:50%;background:var(--deep);color:white;box-shadow:0 3px 0 #28525491;font-size:1.48rem}
+.marker:hover{background:#24716c}
+.marker[data-kind="guide"]{background:#915617}
+.marker[data-kind="catch"]{background:#96354b}
+.map-note{background:#edf6ed;border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+.map-note p{margin-top:7px;color:var(--muted)}
+.map-note button{margin-top:12px;width:100%}
+.action{border:1px solid #8caea6;border-radius:10px;background:#fff;padding:8px 15px}
+.action:hover{background:#e6f3ee}
+.primary{background:var(--deep);border-color:var(--deep);color:white}
+.primary:hover{background:#226761}
+.primary:disabled{background:#d9e5df;border-color:#bfcec7;color:#49635d}
+.recap{margin-top:8px;color:var(--muted)}
+.hint{margin:14px 0 0;display:flex;align-items:center;gap:11px;width:fit-content;border:2px solid #a7c7b6;background:#eaf5eb;border-radius:12px;padding:5px 13px 5px 6px;font-weight:800}
+.hint canvas{display:block;width:76px;height:68px}
+.hint small{display:block;color:var(--muted);font-weight:650}
+.cards{grid-template-columns:repeat(var(--count,4),minmax(0,1fr))}
+.card{min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;background:#f5f8f1;border:2px solid var(--line);border-radius:14px;padding:9px 5px;font-size:clamp(1.03rem,2.45vw,1.24rem)}
+.card canvas{display:block;width:100%;max-width:156px;aspect-ratio:160/140}
+.card.wrong{background:#fff1eb;border-color:#a75246}
+.card.correct{background:#dbf2e3;border-color:var(--sea)}
+.card:disabled:not(.correct){opacity:.58}
+.quiz-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px}
+.feedback{min-height:1.55em;color:#096159;font-weight:800}
+.feedback.error{color:#934135}
+.result-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:760px){
+  .map-layout{grid-template-columns:1fr}
+  .map-note{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px}
+  .map-note p{grid-column:1;margin:0}
+  .map-note button{grid-column:2;grid-row:1/span 2;margin:0}
+}
+@media(max-width:540px){
+  .levels{grid-template-columns:1fr;gap:8px}
+  .level{padding:8px 12px;display:grid;grid-template-columns:72px 1fr;align-items:center}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card canvas{max-width:112px}
+  .cover-map{max-height:150px}
+  .map-note h2{font-size:1.16rem}
+  .marker{width:48px;height:48px}
+}
+</style>
+</head>
+<body>
+<header class="mast"><div>
+  <span class="brand"><span class="badge" aria-hidden="true">★</span>社區巡邏</span>
+  <button class="top-button" id="home" hidden>選擇組別</button>
+</div></header>
+<main>
+  <section class="panel" id="menu" aria-labelledby="menu-title">
+    <h1 id="menu-title" tabindex="-1">認識警察的工作</h1>
+    <p class="intro">選擇組別，在社區巡邏，看看警察如何處理不同事件。</p>
+    <div class="cover-map" aria-hidden="true"><canvas id="cover" width="960" height="440"></canvas></div>
+    <div class="levels">
+      <button class="level" data-level="beginner"><strong>初組</strong><span>二選一 · 有提示圖</span></button>
+      <button class="level" data-level="middle"><strong>中組</strong><span>三選一 · 圖片選項</span></button>
+      <button class="level" data-level="advanced"><strong>高組</strong><span>四選一 · 圖片選項</span></button>
+    </div>
+  </section>
+  <section class="panel" id="game" hidden aria-label="巡邏任務">
+    <div class="session"><span id="progress-text"></span><progress id="progress" max="4" value="0" aria-label="已完成的事件"></progress></div>
+    <section id="patrol" aria-labelledby="patrol-title">
+      <h1 id="patrol-title" tabindex="-1">社區地圖</h1>
+      <div class="map-layout">
+        <div class="board">
+          <canvas id="board" width="960" height="440" role="img" aria-label="社區地圖，有公園、海濱廣場、商店和警署"></canvas>
+          <button class="marker" id="marker" aria-label="前往問號位置">?</button>
+        </div>
+        <div class="map-note">
+          <h2 id="scene-title" aria-live="polite"></h2>
+          <p id="scene-text"></p>
+          <button class="action primary" id="map-action">前往查看</button>
+        </div>
+      </div>
+    </section>
+    <section id="quiz" hidden aria-labelledby="quiz-title">
+      <h1 id="quiz-title" tabindex="-1">剛才警察做了甚麼？</h1>
+      <p class="recap" id="recap"></p>
+      <figure class="hint" id="hint" hidden><canvas id="hint-image" width="320" height="280" role="img"></canvas><figcaption>提示圖<small>找出相同的圖片</small></figcaption></figure>
+      <div class="cards" id="cards"></div>
+      <div class="quiz-footer">
+        <p class="feedback" id="feedback" role="status"></p>
+        <button class="action primary" id="next" disabled>繼續巡邏</button>
+      </div>
+    </section>
+    <section id="result" hidden aria-labelledby="result-title">
+      <h1 id="result-title" tabindex="-1">巡邏完成！</h1>
+      <p class="intro">你已完成 4 宗事件，協助疏導人群兩次，並捉拿盜賊兩次。</p>
+      <div class="result-actions">
+        <button class="action primary" id="replay">同組再玩</button>
+      </div>
+    </section>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const groups = {
+  beginner: {label:"初組", count:2},
+  middle: {label:"中組", count:3},
+  advanced: {label:"高組", count:4}
+};
+const events = [
+  {key:"party", title:"公園派對", place:"公園", action:"order", approach:[235,210], point:[235,132],
+    groups:[[112,153],[229,151],[347,148]], queue:[[155,111],[217,111],[280,111]],
+    instruction:"輕觸編號，指揮警察逐組引導參加者排隊入場。",
+    success:"參加者已排好隊，可以有秩序地入場。", recap:"公園舉辦派對，警察協助參加者排隊。"},
+  {key:"fireworks", title:"海濱煙花表演", place:"海濱廣場", action:"order", approach:[720,210], point:[720,130],
+    groups:[[594,155],[718,154],[838,155]], queue:[[623,126],[721,126],[816,126]],
+    instruction:"輕觸編號，指揮警察引導觀眾移到觀看區，騰出通道。",
+    success:"觀眾已移到觀看區，廣場通道暢通。", recap:"煙花表演期間，警察引導觀眾並保持通道暢通。"},
+  {key:"shop-theft", title:"商店的手提袋被偷", place:"商店", action:"catch", approach:[645,272], point:[758,307],
+    route:[[716,308],[844,319],[868,366],[677,380],[627,347],[716,308]],
+    instruction:"盜賊拿着手提袋逃走。輕觸移動的「追」標記，讓警察追上他。",
+    success:"警察已截停盜賊，尋回手提袋。", recap:"商店的手提袋被偷，警察追上並截停盜賊。"},
+  {key:"park-theft", title:"公園的背囊被偷", place:"公園", action:"catch", approach:[263,206], point:[151,126],
+    route:[[118,120],[217,95],[350,145],[273,169],[132,154],[118,120]],
+    instruction:"盜賊拿着背囊逃走。輕觸移動的「追」標記，讓警察追上他。",
+    success:"警察已截停盜賊，尋回背囊。", recap:"公園的背囊被偷，警察追上並截停盜賊。"}
+];
+const jobs = {
+  order:"維持治安", catch:"捉拿盜賊", medicine:"派藥", surgery:"做手術",
+  deliver:"派信", care:"照顧病人", sort:"處理信件"
+};
+const station = [275,336];
+const row = 238;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const status = {group:null, queue:[], index:0, phase:"menu", officer:[...station], scene:null, frame:0};
+const board = byId("board").getContext("2d");
+const base = document.createElement("canvas");
+base.width = 960;
+base.height = 440;
+const baseContext = base.getContext("2d");
+const current = () => status.queue[status.index];
+
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+
+function section(id) {
+  for (const name of ["patrol","quiz","result"]) byId(name).hidden = name !== id;
+}
+
+function updateProgress() {
+  byId("progress-text").textContent = groups[status.group].label + " · 已完成 " + status.index + " / " + events.length;
+  byId("progress").value = status.index;
+}
+
+function stop() {
+  cancelAnimationFrame(status.frame);
+  status.frame = 0;
+}
+
+function start(group) {
+  stop();
+  status.group = group;
+  status.queue = shuffle(events);
+  status.index = 0;
+  status.officer = [...station];
+  byId("menu").hidden = true;
+  byId("game").hidden = false;
+  byId("home").hidden = false;
+  showMap();
+}
+
+function showMap() {
+  status.phase = "map";
+  section("patrol");
+  updateProgress();
+  showMarker(current().point,"?","前往問號位置","visit");
+  byId("scene-title").textContent = "發現新事件";
+  byId("scene-text").textContent = "輕觸地圖上的問號，前往查看。";
+  byId("map-action").textContent = "前往查看";
+  byId("map-action").disabled = false;
+  drawBoard();
+  byId("patrol-title").focus();
+}
+
+function positionMarker([x,y]) {
+  const marker = byId("marker");
+  marker.style.left = x / base.width * 100 + "%";
+  marker.style.top = y / base.height * 100 + "%";
+}
+
+function showMarker(point,label,accessibleLabel,kind) {
+  const marker = byId("marker");
+  positionMarker(point);
+  marker.textContent = label;
+  marker.setAttribute("aria-label",accessibleLabel);
+  marker.dataset.kind = kind;
+  marker.hidden = false;
+}
+
+function animate(duration, paint, done) {
+  if (reduceMotion.matches) {
+    paint(1);
+    done();
+    return;
+  }
+  let startTime;
+  function frame(now) {
+    startTime ??= now;
+    const fraction = Math.min((now - startTime) / duration, 1);
+    paint(fraction);
+    if (fraction === 1) {
+      status.frame = 0;
+      done();
+    } else status.frame = requestAnimationFrame(frame);
+  }
+  status.frame = requestAnimationFrame(frame);
+}
+
+function pointOnRoute(points, fraction) {
+  const lengths = points.slice(1).map(([x,y], i) => Math.hypot(x-points[i][0],y-points[i][1]));
+  let distance = lengths.reduce((sum, length) => sum+length,0) * fraction;
+  for (const [i,length] of lengths.entries()) {
+    if (distance < length) {
+      const [x,y] = points[i];
+      return [x+(points[i+1][0]-x)*distance/length,y+(points[i+1][1]-y)*distance/length];
+    }
+    distance -= length;
+  }
+  return [...points.at(-1)];
+}
+
+function visit() {
+  if (status.phase !== "map") return;
+  const event = current();
+  status.phase = "travel";
+  byId("marker").hidden = true;
+  byId("scene-title").textContent = "正在前往" + event.place;
+  byId("scene-text").textContent = "看看會發生甚麼事。";
+  byId("map-action").textContent = "前往途中";
+  byId("map-action").disabled = true;
+  const [x,y] = status.officer;
+  const [targetX,targetY] = event.approach;
+  const route = [[x,y],[x,row],[targetX,row],[targetX,targetY]];
+  animate(1200, fraction => {
+    status.officer = pointOnRoute(route,fraction);
+    drawBoard();
+  }, () => beginScene(event));
+}
+
+function beginScene(event) {
+  status.phase = "scene";
+  status.scene = {guided:0, movement:0, suspect:event.route?.[0], routeProgress:0};
+  byId("scene-title").textContent = event.title;
+  if (event.action === "order") {
+    showNextGroup(event);
+    return;
+  }
+  byId("scene-text").textContent = event.instruction;
+  byId("map-action").textContent = "追上盜賊";
+  byId("map-action").disabled = false;
+  const [x,y] = status.scene.suspect;
+  showMarker([x,Math.max(45,y-57)],"追","追上移動的盜賊","catch");
+  drawBoard(event);
+  if (reduceMotion.matches) return;
+  let startTime;
+  function moveSuspect(now) {
+    startTime ??= now;
+    status.scene.routeProgress = ((now-startTime)%8700)/8700;
+    status.scene.suspect = pointOnRoute(event.route,status.scene.routeProgress);
+    const [sx,sy] = status.scene.suspect;
+    positionMarker([sx,Math.max(45,sy-57)]);
+    drawBoard(event);
+    status.frame = requestAnimationFrame(moveSuspect);
+  }
+  status.frame = requestAnimationFrame(moveSuspect);
+}
+
+function showNextGroup(event) {
+  const count = status.scene.guided;
+  const [x,y] = event.groups[count];
+  showMarker([x,y-60],String(count+1),"引導第 "+(count+1)+" 組人","guide");
+  byId("scene-text").textContent = event.instruction + " 已引導 " + count + " / " + event.groups.length + " 組。";
+  byId("map-action").textContent = "引導第 " + (count+1) + " 組";
+  byId("map-action").disabled = false;
+  drawBoard(event);
+}
+
+function guideGroup(event) {
+  const scene = status.scene;
+  const [x,y] = event.groups[scene.guided];
+  const destination = event.queue[scene.guided];
+  const start = status.officer;
+  animate(880, fraction => {
+    const approach = Math.min(fraction/.48,1);
+    scene.movement = Math.max(0,(fraction-.48)/.52);
+    const [gx,gy] = pointOnRoute([[x,y],destination],scene.movement);
+    status.officer = approach < 1 ? pointOnRoute([start,[x+37,y+7]],approach) : [gx+37,gy+7];
+    drawBoard(event);
+  }, () => {
+    scene.guided++;
+    scene.movement = 0;
+    if (scene.guided === event.groups.length) finishScene(event);
+    else {
+      status.phase = "scene";
+      showNextGroup(event);
+      byId("map-action").focus({preventScroll:true});
+    }
+  });
+}
+
+function catchSuspect(event) {
+  const scene = status.scene;
+  const start = status.officer;
+  const routeStart = scene.routeProgress;
+  animate(1150, fraction => {
+    scene.suspect = pointOnRoute(event.route,(routeStart+fraction*.12)%1);
+    const [x,y] = scene.suspect;
+    status.officer = pointOnRoute([start,[x-31,y+7]],fraction);
+    drawBoard(event);
+  }, () => finishScene(event));
+}
+
+function actOnScene() {
+  if (status.phase !== "scene") return;
+  stop();
+  status.phase = "acting";
+  byId("marker").hidden = true;
+  byId("map-action").disabled = true;
+  const event = current();
+  if (event.action === "order") guideGroup(event);
+  else catchSuspect(event);
+}
+
+function finishScene(event) {
+  status.phase = "observed";
+  byId("scene-text").textContent = event.success;
+  const action = byId("map-action");
+  action.textContent = "回答問題";
+  action.disabled = false;
+  action.focus({preventScroll:true});
+}
+
+function renderQuestion() {
+  status.phase = "question";
+  section("quiz");
+  const event = current();
+  const group = groups[status.group];
+  byId("recap").textContent = event.recap;
+  const isBeginner = status.group === "beginner";
+  byId("hint").hidden = !isBeginner;
+  if (isBeginner) {
+    const hint = byId("hint-image");
+    hint.setAttribute("aria-label","提示圖：" + jobs[event.action]);
+    drawJob(hint,event.action);
+  }
+  const wrong = shuffle(["medicine","surgery","deliver","care","sort"]);
+  const options = shuffle([event.action,...wrong.slice(0,group.count-1)]);
+  const list = byId("cards");
+  list.style.setProperty("--count",group.count);
+  list.replaceChildren();
+  for (const key of options) {
+    const card = document.createElement("button");
+    card.className = "card";
+    card.dataset.job = key;
+    const image = document.createElement("canvas");
+    image.width = 320;
+    image.height = 280;
+    image.setAttribute("aria-hidden","true");
+    const label = document.createElement("span");
+    label.textContent = jobs[key];
+    drawJob(image,key);
+    card.append(image,label);
+    card.addEventListener("click",() => answer(card,key));
+    list.append(card);
+  }
+  byId("feedback").textContent = "";
+  byId("feedback").classList.remove("error");
+  byId("next").textContent = status.index === events.length-1 ? "完成巡邏" : "繼續巡邏";
+  byId("next").disabled = true;
+  byId("quiz-title").focus();
+}
+
+function answer(card,key) {
+  if (status.phase !== "question") return;
+  const correct = key === current().action;
+  const feedback = byId("feedback");
+  feedback.classList.toggle("error",!correct);
+  card.classList.add(correct ? "correct" : "wrong");
+  if (!correct) {
+    feedback.textContent = "再看一看，試多一次。";
+    return;
+  }
+  status.phase = "answered";
+  feedback.textContent = "答對了！警察剛才在" + jobs[key] + "。";
+  for (const choice of byId("cards").children) {
+    choice.classList.remove("wrong");
+    choice.disabled = true;
+  }
+  byId("next").disabled = false;
+  byId("next").focus();
+}
+
+function actOnMap() {
+  if (status.phase === "map") visit();
+  else if (status.phase === "scene") actOnScene();
+  else if (status.phase === "observed") renderQuestion();
+}
+byId("marker").addEventListener("click",actOnMap);
+byId("map-action").addEventListener("click",actOnMap);
+byId("next").addEventListener("click",() => {
+  if (status.phase !== "answered") return;
+  status.index++;
+  if (status.index < events.length) showMap();
+  else {
+    status.phase = "result";
+    updateProgress();
+    section("result");
+    byId("result-title").focus();
+  }
+});
+byId("home").addEventListener("click",() => {
+  stop();
+  status.phase = "menu";
+  byId("menu").hidden = false;
+  byId("game").hidden = true;
+  byId("home").hidden = true;
+  byId("menu-title").focus();
+});
+byId("replay").addEventListener("click",() => start(status.group));
+for (const button of document.querySelectorAll("[data-level]")) {
+  button.addEventListener("click",() => start(button.dataset.level));
+}
+
+// 地圖及圖卡的繪圖獨立於任務和答題邏輯。
+function rect(ctx,x,y,w,h,r,color,outline) {
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  ctx.fillStyle = color;
+  ctx.fill();
+  if (outline) {
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function line(ctx,color,width,...points) {
+  ctx.beginPath();
+  for (const [i,[x,y]] of points.entries()) i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = ctx.lineCap = "round";
+  ctx.stroke();
+}
+
+function circle(ctx,x,y,r,fill) {
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function tag(ctx,text,x,y) {
+  ctx.font = '800 25px "Microsoft JhengHei","PingFang HK",sans-serif';
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  const width = ctx.measureText(text).width + 30;
+  rect(ctx,x-width/2,y-18,width,36,12,"#fff9e9","#c5cdb3");
+  ctx.fillStyle = "#244844";
+  ctx.fillText(text,x,y+1);
+}
+
+function tree(ctx,x,y) {
+  rect(ctx,x-4,y+5,8,17,3,"#8c6b4f");
+  circle(ctx,x+3,y+3,16,"#73a779");
+  circle(ctx,x-4,y-5,15,"#568d6a");
+  circle(ctx,x+5,y-8,8,"#82b486");
+}
+
+function building(ctx,x,y,wall,roof,label) {
+  rect(ctx,x,y,156,86,9,"#acb3a0");
+  rect(ctx,x+2,y-5,150,85,7,wall,"#71827d");
+  rect(ctx,x-3,y-14,160,24,7,roof);
+  for (const offset of [20,108]) rect(ctx,x+offset,y+22,24,25,4,"#e0f2ec","#71827d");
+  rect(ctx,x+57,y+30,38,48,5,"#588c8e");
+  tag(ctx,label,x+76,y+97);
+}
+
+function makeMap(ctx) {
+  ctx.fillStyle = "#dce8c9";
+  ctx.fillRect(0,0,960,440);
+  rect(ctx,18,25,412,169,22,"#badbb4","#acc9a1");
+  rect(ctx,501,26,437,171,20,"#83bfca");
+  rect(ctx,540,68,349,123,10,"#e8dbb3","#769d92");
+  for (const y of [45,63,96,140]) {
+    line(ctx,"#b7e0dd",3,[514,y],[536,y]);
+    line(ctx,"#b7e0dd",3,[896,y],[921,y]);
+  }
+  line(ctx,"#e8ebce",24,[71,128],[352,128]);
+  line(ctx,"#e8ebce",18,[190,63],[190,176]);
+  rect(ctx,284,81,89,52,10,"#dcbd82","#a38a5d");
+  rect(ctx,306,70,44,22,6,"#e8d896");
+  for (const [x,y] of [[48,52],[84,53],[117,71],[379,53],[403,78],[52,161],[117,160],[378,161],[459,120],[465,167],[53,339],[80,366],[472,353],[519,380],[902,326],[902,369]]) tree(ctx,x,y);
+  rect(ctx,0,196,960,83,0,"#818f8e");
+  line(ctx,"#e3e8d9",3,[0,203],[960,203]);
+  line(ctx,"#e3e8d9",3,[0,272],[960,272]);
+  for (let x=6;x<960;x+=40) line(ctx,"#f4e6b1",3,[x,237],[x+20,237]);
+  for (const x of [228,716]) {
+    for (let y=206;y<271;y+=10) rect(ctx,x-16,y,32,5,1,"#f5f2dc");
+  }
+  rect(ctx,106,298,290,120,14,"#c5d7bf");
+  rect(ctx,597,298,290,120,14,"#d4dabb");
+  building(ctx,130,318,"#b9dcdc","#3e716f","警署");
+  building(ctx,658,318,"#edddab","#965f43","商店");
+  tag(ctx,"公園",188,54);
+  tag(ctx,"海濱廣場",718,87);
+}
+
+const outfits = {police:"#87c4e4", visitor:"#df9958", suspect:"#6d576d", medic:"#d8eee8", post:"#72b99b", patient:"#b4a6da"};
+
+function person(ctx,x,y,kind,scale=1) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  circle(ctx,0,18,13,"#23463c2b");
+  line(ctx,"#304b52",5,[-5,10],[-5,17]);
+  line(ctx,"#304b52",5,[5,10],[5,17]);
+  rect(ctx,-11,-4,22,18,5,outfits[kind],"#344a53");
+  circle(ctx,0,-8,8,"#efbc93");
+  if (kind === "police" || kind === "post") {
+    rect(ctx,-11,-20,22,9,4,kind === "police" ? "#263c52" : "#477e67");
+    rect(ctx,-9,-14,19,4,2,"#263c52");
+    if (kind === "police") {
+      circle(ctx,0,-15,2,"#ffe1a3");
+      line(ctx,"#273e50",2,[0,1],[0,10]);
+    }
+  }
+  if (kind === "suspect") rect(ctx,-10,-19,20,6,3,"#535263");
+  if (kind === "medic") {
+    line(ctx,"#b34955",2,[3,1],[3,7]);
+    line(ctx,"#b34955",2,[0,4],[6,4]);
+  }
+  ctx.restore();
+}
+
+function bag(ctx,x,y,backpack=false) {
+  rect(ctx,x+5,y-6,10,10,4,backpack ? "#9173a6" : "#b97f45","#704e43");
+  rect(ctx,x,y,20,backpack ? 21 : 16,backpack ? 6 : 3,backpack ? "#bca0cc" : "#e4aa5d","#704e43");
+  if (backpack) rect(ctx,x+4,y+10,12,7,2,"#e8d5ed","#704e43");
+}
+
+function burst(ctx,x,y,radius,color,phase) {
+  if (radius < 2) return;
+  for (let i=0;i<9;i++) {
+    const a = (i/9 + phase)*Math.PI*2;
+    line(ctx,color,3,[x+Math.cos(a)*radius*.48,y+Math.sin(a)*radius*.48],
+      [x+Math.cos(a)*radius,y+Math.sin(a)*radius]);
+  }
+  circle(ctx,x,y,3,"#fff3c8");
+}
+
+function drawBoard(event) {
+  board.drawImage(base,0,0);
+  if (event?.key === "party") {
+    line(board,"#6f6950",2,[269,104],[368,104]);
+    for (let i=0;i<5;i++) {
+      const x=272+i*18;
+      line(board,i%2 ? "#a54c48" : "#37796e",4,[x,105],[x+5,112],[x+10,105]);
+    }
+    line(board,"#718a57",4,[130,125],[300,125]);
+  }
+  if (event?.key === "fireworks") {
+    rect(board,552,32,326,66,10,"#426278");
+    const colors = ["#ffe38b","#f9a3a4","#b9eeba"];
+    for (const [i,x] of [620,713,805].entries()) {
+      burst(board,x,63,16+5*(i%2),colors[i],i*.06);
+    }
+    rect(board,582,108,269,39,7,"#d4e2b3","#8a9f70");
+    line(board,"#857766",4,[616,170],[823,170]);
+  }
+  if (event?.action === "order") {
+    const {guided,movement} = status.scene;
+    for (const [i,start] of event.groups.entries()) {
+      const queued = i < guided;
+      const fraction = queued ? 1 : i === guided ? movement : 0;
+      const [x,y] = pointOnRoute([start,event.queue[i]],fraction);
+      const spacing = 12+12*fraction;
+      person(board,x-spacing,y+6*(1-fraction),"visitor",1.12);
+      person(board,x+spacing,y-5*(1-fraction),"visitor",1.12);
+      person(board,x,y+14*(1-fraction),"visitor",1.15);
+    }
+  }
+  if (event?.action === "catch") {
+    const [x,y] = status.scene.suspect;
+    person(board,x,y,"suspect",1.35);
+    bag(board,x+14,y+5,event.key === "park-theft");
+  }
+  person(board,...status.officer,"police",1.65);
+}
+
+function envelope(ctx,x,y,w=42) {
+  const h=w*.63;
+  rect(ctx,x,y,w,h,3,"#fffcf1","#4c6b68");
+  line(ctx,"#4c6b68",2,[x+2,y+3],[x+w/2,y+h*.6],[x+w-2,y+3]);
+}
+
+function bed(ctx,surgery) {
+  rect(ctx,56,78,85,34,9,"#e9f5eb","#577a77");
+  line(ctx,"#577a77",4,[59,105],[59,121]);
+  line(ctx,"#577a77",4,[137,105],[137,121]);
+  circle(ctx,74,77,10,"#edbb96");
+  rect(ctx,83,78,54,24,6,surgery ? "#8dbec0" : "#b6a6d7");
+}
+
+function drawJob(canvas,key) {
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(2,0,0,2,0,0);
+  ctx.clearRect(0,0,160,140);
+  circle(ctx,80,70,64,"#e1eee0");
+  if (key === "order") {
+    person(ctx,72,65,"police",2.55);
+    person(ctx,28,77,"visitor",1.5);
+    person(ctx,123,77,"visitor",1.5);
+    line(ctx,"#b4814e",5,[22,106],[138,106]);
+    for (const x of [24,137]) line(ctx,"#806854",4,[x,103],[x,117]);
+  } else if (key === "catch") {
+    person(ctx,47,69,"police",2.25);
+    person(ctx,112,65,"suspect",2);
+    line(ctx,"#669380",3,[75,65],[88,65],[84,60]);
+    line(ctx,"#669380",3,[88,65],[84,70]);
+    bag(ctx,105,103);
+  } else if (key === "medicine") {
+    person(ctx,50,69,"medic",2.25);
+    rect(ctx,99,55,30,52,7,"#9ed1d0","#526e72");
+    rect(ctx,98,51,32,12,3,"#577a77");
+    rect(ctx,103,72,22,20,2,"#fffcf1");
+    line(ctx,"#b34955",3,[114,76],[114,88]);
+    line(ctx,"#b34955",3,[108,82],[120,82]);
+  } else if (key === "surgery") {
+    person(ctx,55,61,"medic",1.8);
+    bed(ctx,true);
+    line(ctx,"#587973",4,[121,17],[121,31],[101,42]);
+    circle(ctx,97,45,11,"#79aba4");
+    circle(ctx,97,45,6,"#ffeac0");
+  } else if (key === "deliver") {
+    person(ctx,49,69,"post",2.3);
+    rect(ctx,102,52,31,53,5,"#538e75","#3d6259");
+    line(ctx,"#3d6259",4,[118,103],[118,121]);
+    envelope(ctx,88,54,37);
+  } else if (key === "care") {
+    person(ctx,43,59,"medic",2);
+    bed(ctx,false);
+    rect(ctx,99,44,21,19,3,"#8ec6df","#577a77");
+    line(ctx,"#b34955",2,[115,32],[124,38],[133,32]);
+  } else if (key === "sort") {
+    rect(ctx,28,31,105,81,7,"#a4c6ac","#577a77");
+    for (const x of [37,86]) {
+      for (const y of [40,78]) {
+        rect(ctx,x,y,36,26,4,"#6e9483");
+        envelope(ctx,x+4,y+3,28);
+      }
+    }
+  }
+}
+
+makeMap(baseContext);
+const cover = byId("cover").getContext("2d");
+cover.drawImage(base,0,0);
+person(cover,460,238,"police",2.4);
+drawBoard();
+</script>
+</body>
+</html>
